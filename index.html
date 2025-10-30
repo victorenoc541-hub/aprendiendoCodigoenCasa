@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodePath: Nivel 1 - El Despegue</title>
+    <style>
+        /* CSS BÁSICO */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f7f6;
+            color: #333;
+        }
+        .header {
+            background-color: #007bff;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .container {
+            display: flex;
+            max-width: 1200px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        .sidebar {
+            width: 280px;
+            padding: 20px;
+            background-color: #e9ecef;
+            border-right: 1px solid #ddd;
+            overflow-y: auto; 
+            max-height: 80vh; 
+        }
+        .main-content {
+            flex-grow: 1;
+            padding: 30px;
+        }
+        /* Estilos de Código */
+        .code-area, .example-area {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            background-color: #272822;
+            color: #f8f8f2;
+        }
+        .code-area textarea {
+            width: 100%;
+            min-height: 150px;
+            border: none;
+            background: transparent;
+            color: inherit;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+        }
+        .example-area pre {
+            white-space: pre-wrap;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 14px;
+            margin: 0;
+        }
+        /* Estilos de Botones y Feedback */
+        .btn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+            margin-right: 10px;
+        }
+        .btn-check {
+            background-color: #007bff;
+        }
+        .btn:hover {
+            opacity: 0.9;
+        }
+        .feedback {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            display: none; 
+            font-weight: bold;
+        }
+        .feedback.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        /* Lista de Ejercicios */
+        #exercises-list {
+            list-style: none;
+            padding: 0;
+        }
+        #exercises-list li {
+            padding: 8px;
+            cursor: pointer;
+            border-bottom: 1px solid #ddd;
+        }
+        #exercises-list li:hover {
+            background-color: #d1e2f7;
+        }
+        #exercises-list li.current {
+            background-color: #007bff;
+            color: white;
+            font-weight: bold;
+        }
+        #exercises-list li.completed {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .progress-bar {
+            background-color: #ddd;
+            border-radius: 4px;
+            margin-top: 10px;
+            height: 20px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background-color: #28a745;
+            text-align: right;
+            color: white;
+            font-weight: bold;
+            line-height: 20px;
+            padding-right: 5px;
+            transition: width 0.5s;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>CodePath: Nivel 1 - El Despegue 🚀</h1>
+        <p>Progreso del Nivel: <span id="progress-percentage">0%</span></p>
+        <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+    </div>
+
+    <div class="container">
+        <div class="sidebar">
+            <h3>Configuración</h3>
+            <label for="language-select">Lenguaje:</label>
+            <select id="language-select" onchange="loadExercise(currentExerciseId)">
+                <option value="python">Python</option>
+                <option value="javascript">JavaScript</option>
+                <option value="java">Java</option>
+            </select>
+
+            <hr style="margin: 20px 0;">
+            <h3>Ejercicios (1-50)</h3>
+            <ul id="exercises-list">
+                </ul>
+        </div>
+
+        <div class="main-content">
+            <h2 id="exercise-title"></h2>
+            <p><strong>Concepto Clave:</strong> <span id="concept-key"></span></p>
+            <p><strong>Instrucción:</strong> <span id="instruction-text"></span></p>
+
+            <h3>1. Ejemplo Listo (<span id="current-lang-example"></span>)</h3>
+            <div class="example-area">
+                <pre id="example-code"></pre>
+                <button class="btn" onclick="alert('Simulación: El código de ejemplo se ejecutaría aquí.')">Ejecutar Ejemplo</button>
+            </div>
+
+            <h3>2. Tu Reto Interactivo</h3>
+            <p>Escribe tu solución en el área de código (¡Recuerda que debe ser exactamente igual a la solución esperada para pasar!):</p>
+            <div class="code-area">
+                <textarea id="user-code" placeholder="Escribe tu código aquí..."></textarea>
+            </div>
+            
+            <button class="btn btn-check" onclick="checkSolution()">Comprobar Solución</button>
+
+            <div id="feedback-message" class="feedback"></div>
+
+            <button class="btn" id="next-button" style="display:none; background-color: #28a745;" onclick="goToNextExercise()">Siguiente Ejercicio ➡️</button>
+        </div>
+    </div>
+
+    <script>
+        // JAVASCRIPT: LÓGICA DE LA PLATAFORMA
+
+        let currentExerciseId = 1;
+        const totalExercises = 50;
+        
+        // Simulación: Almacena el estado de ejercicios completados (usando localStorage para que persista)
+        let completedExercises = new Set(JSON.parse(localStorage.getItem('completedExercises') || '[]')); 
+
+        // ====================================================================
+        // BASE DE DATOS DE EJERCICIOS (NIVEL 1)
+        // La clave 'expected' es la solución de texto que el usuario debe escribir (SIMULACIÓN).
+        // Nota: Las soluciones deben ser precisas para la simulación de validación.
+        // ====================================================================
+        const EXERCISES_DATA = [
+            // 1-10: Impresión y Variables Básicas
+            { id: 1, title: "Hola Mundo", concept: "Impresión Básica", instruction: "Imprime exactamente la frase: 'Hola, CodePath!'", 
+              expected: { python: 'print("Hola, CodePath!")', javascript: 'console.log("Hola, CodePath!");', java: 'System.out.println("Hola, CodePath!");' }, 
+              example: { python: 'print("Hola Mundo")', javascript: 'console.log("Hola Mundo");', java: 'System.out.println("Hola Mundo");' }},
+            { id: 2, title: "Líneas Múltiples", concept: "Saltos de Línea", instruction: "Imprime 'Mi Nombre' en una línea y 'Mi Ciudad' en la siguiente, usando un solo comando.", 
+              expected: { python: 'print("Mi Nombre\\nMi Ciudad")', javascript: 'console.log("Mi Nombre\\nMi Ciudad");', java: 'System.out.println("Mi Nombre\\nMi Ciudad");' }, 
+              example: { python: 'print("Uno\\nDos")', javascript: 'console.log("Uno\\nDos");', java: 'System.out.println("Uno\\nDos");' }},
+            { id: 3, title: "Declarando Texto", concept: "Variables de Tipo String", instruction: "Declara una variable llamada 'saludo' y asígnale el valor 'Hola a todos'.", 
+              expected: { python: 'saludo = "Hola a todos"', javascript: 'let saludo = "Hola a todos";', java: 'String saludo = "Hola a todos";' }, 
+              example: { python: 'name = "John"', javascript: 'let name = "John";', java: 'String name = "John";' }},
+            { id: 4, title: "Mi Primera Variable", concept: "Imprimir Variables", instruction: "Declara la variable 'ciudad' con tu ciudad y luego imprímela.", 
+              expected: { python: 'ciudad = "Madrid"\nprint(ciudad)', javascript: 'let ciudad = "Madrid";\nconsole.log(ciudad);', java: 'String ciudad = "Madrid";\nSystem.out.println(ciudad);' }, 
+              example: { python: 'x = 10\nprint(x)', javascript: 'let x = 10;\nconsole.log(x);', java: 'int x = 10;\nSystem.out.println(x);' }},
+            { id: 5, title: "Declarando Número", concept: "Variables Numéricas", instruction: "Declara una variable llamada 'edad' y asígnale el número 30.", 
+              expected: { python: 'edad = 30', javascript: 'let edad = 30;', java: 'int edad = 30;' }, 
+              example: { python: 'temp = 25', javascript: 'let temp = 25;', java: 'int temp = 25;' }},
+            { id: 6, title: "Concatenando", concept: "Unir Strings y Variables", instruction: "Declara 'nombre'='Ana' y 'edad'=25. Imprime 'Hola Ana, tienes 25 años'.", 
+              expected: { python: 'nombre = "Ana"\nedad = 25\nprint("Hola " + nombre + ", tienes " + str(edad) + " años")', javascript: 'let nombre = "Ana";\nlet edad = 25;\nconsole.log("Hola " + nombre + ", tienes " + edad + " años");', java: 'String nombre = "Ana";\nint edad = 25;\nSystem.out.println("Hola " + nombre + ", tienes " + edad + " años");' }, 
+              example: { python: 'a="Hi"\nb="World"\nprint(a+b)', javascript: 'let a="Hi";\nlet b="World";\nconsole.log(a+b);', java: 'String a="Hi";\nString b="World";\nSystem.out.println(a+b);' }},
+            { id: 7, title: "Booleano", concept: "Variables Booleanas", instruction: "Declara una variable 'es_programador' y asígnale el valor True (Verdadero).", 
+              expected: { python: 'es_programador = True', javascript: 'let es_programador = true;', java: 'boolean es_programador = true;' }, 
+              example: { python: 'is_active = False', javascript: 'let is_active = false;', java: 'boolean is_active = false;' }},
+            { id: 8, title: "Suma Directa", concept: "Operador Suma (+)", instruction: "Imprime el resultado de sumar 5 y 12.", 
+              expected: { python: 'print(5 + 12)', javascript: 'console.log(5 + 12);', java: 'System.out.println(5 + 12);' }, 
+              example: { python: 'print(1+1)', javascript: 'console.log(1+1);', java: 'System.out.println(1+1);' }},
+            { id: 9, title: "Resta y Guarda", concept: "Operador Resta y Asignación", instruction: "Declara 'saldo'=100. Réstale 30. Imprime el nuevo saldo.", 
+              expected: { python: 'saldo = 100\nsaldo = saldo - 30\nprint(saldo)', javascript: 'let saldo = 100;\nsaldo = saldo - 30;\nconsole.log(saldo);', java: 'int saldo = 100;\nsaldo = saldo - 30;\nSystem.out.println(saldo);' }, 
+              example: { python: 'x = 50\nx = x - 10', javascript: 'let x = 50;\nx = x - 10;', java: 'int x = 50;\nx = x - 10;' }},
+            { id: 10, title: "Multiplicación", concept: "Operador Multiplicación (*)", instruction: "Declara 'precio'=15. Declara 'cantidad'=4. Imprime el total (precio * cantidad).", 
+              expected: { python: 'precio = 15\ncantidad = 4\nprint(precio * cantidad)', javascript: 'let precio = 15;\nlet cantidad = 4;\nconsole.log(precio * cantidad);', java: 'int precio = 15;\nint cantidad = 4;\nSystem.out.println(precio * cantidad);' }, 
+              example: { python: 'print(5 * 2)', javascript: 'console.log(5 * 2);', java: 'System.out.println(5 * 2);' }},
+            
+            // 11-20: Operaciones y Entrada de Usuario
+            { id: 11, title: "División", concept: "Operador División (/)", instruction: "Declara 'total'=100. Declara 'personas'=4. Imprime el resultado de la división.", 
+              expected: { python: 'total = 100\npersonas = 4\nprint(total / personas)', javascript: 'let total = 100;\nlet personas = 4;\nconsole.log(total / personas);', java: 'int total = 100;\nint personas = 4;\nSystem.out.println(total / personas);' }, 
+              example: { python: 'print(20 / 5)', javascript: 'console.log(20 / 5);', java: 'System.out.println(20 / 5);' }},
+            { id: 12, title: "Módulo", concept: "Operador Módulo (%)", instruction: "Imprime el residuo de la división de 10 entre 3.", 
+              expected: { python: 'print(10 % 3)', javascript: 'console.log(10 % 3);', java: 'System.out.println(10 % 3);' }, 
+              example: { python: 'print(9 % 4)', javascript: 'console.log(9 % 4);', java: 'System.out.println(9 % 4);' }},
+            { id: 13, title: "Exponente", concept: "Operador Potencia (** o Math.pow)", instruction: "Calcula e imprime 2 elevado a la potencia de 5 (2^5).", 
+              expected: { python: 'print(2 ** 5)', javascript: 'console.log(Math.pow(2, 5));', java: 'System.out.println(Math.pow(2, 5));' }, 
+              example: { python: 'print(3 ** 2)', javascript: 'console.log(Math.pow(3, 2));', java: 'System.out.println(Math.pow(3, 2));' }},
+            { id: 14, title: "Orden de Operaciones", concept: "Precedencia", instruction: "Imprime el resultado de la operación: 10 + 5 * 2.", 
+              expected: { python: 'print(10 + 5 * 2)', javascript: 'console.log(10 + 5 * 2);', java: 'System.out.println(10 + 5 * 2);' }, 
+              example: { python: 'print((1+1)*2)', javascript: 'console.log((1+1)*2);', java: 'System.out.println((1+1)*2);' }},
+            { id: 15, title: "Entrada de Nombre", concept: "Función input()", instruction: "Usa la función de entrada de usuario para pedir y guardar el 'nombre'. Luego imprímelo.", 
+              expected: { python: 'nombre = input("Dime tu nombre: ")\nprint(nombre)', javascript: 'let nombre = prompt("Dime tu nombre: ");\nconsole.log(nombre);', java: 'Scanner scanner = new Scanner(System.in);\nString nombre = scanner.nextLine();\nSystem.out.println(nombre);' }, 
+              example: { python: 'data=input()', javascript: 'data=prompt()', java: 'data=scanner.nextLine()' }},
+            { id: 16, title: "Saludo Dinámico", concept: "Entrada y Concatenación", instruction: "Pide el nombre al usuario y luego imprime '¡Hola, [Nombre]!'.", 
+              expected: { python: 'nombre = input("Nombre: ")\nprint("¡Hola, " + nombre + "!")', javascript: 'let nombre = prompt("Nombre: ");\nconsole.log("¡Hola, " + nombre + "!");', java: 'String nombre = scanner.nextLine();\nSystem.out.println("¡Hola, " + nombre + "!");' }, 
+              example: { python: 'a=input()\nprint(a)', javascript: 'a=prompt()\nconsole.log(a)', java: 'a=scanner.nextLine()\nSystem.out.println(a)' }},
+            { id: 17, title: "Conversión de Entrada", concept: "Cadenas a Números", instruction: "Pide la edad. **Conviértela a número** y guárdala en una variable llamada 'edad_num'.", 
+              expected: { python: 'edad_str = input("Edad: ")\nedad_num = int(edad_str)', javascript: 'let edad_str = prompt("Edad: ");\nlet edad_num = parseInt(edad_str);', java: 'String edad_str = scanner.nextLine();\nint edad_num = Integer.parseInt(edad_str);' }, 
+              example: { python: 'x=int("5")', javascript: 'x=parseInt("5")', java: 'x=Integer.parseInt("5")' }},
+            { id: 18, title: "Suma de Entradas", concept: "Entrada y Aritmética", instruction: "Pide dos números al usuario. Conviértelos a número y guarda su suma en 'resultado'.", 
+              expected: { python: 'n1 = int(input("N1: "))\nn2 = int(input("N2: "))\nresultado = n1 + n2', javascript: 'let n1 = parseInt(prompt("N1: "));\nlet n2 = parseInt(prompt("N2: "));\nlet resultado = n1 + n2;', java: 'int n1 = scanner.nextInt();\nint n2 = scanner.nextInt();\nint resultado = n1 + n2;' }, 
+              example: { python: 'x=int(input())\ny=x*2', javascript: 'x=parseInt(prompt())\ny=x*2', java: 'x=scanner.nextInt()\ny=x*2' }},
+            { id: 19, title: "Área Cuadrado", concept: "Fórmulas", instruction: "Pide el lado. Calcula el área (lado * lado). Imprime el área.", 
+              expected: { python: 'lado = int(input("Lado: "))\narea = lado * lado\nprint(area)', javascript: 'let lado = parseInt(prompt("Lado: "));\nlet area = lado * lado;\nconsole.log(area);', java: 'int lado = scanner.nextInt();\nint area = lado * lado;\nSystem.out.println(area);' }, 
+              example: { python: 'a=5\nb=a*a', javascript: 'let a=5; let b=a*a;', java: 'int a=5; int b=a*a;' }},
+            { id: 20, title: "Cambiando Valor", concept: "Reasignación", instruction: "Declara 'x'=5. Luego reasigna 'x' a 10. Imprime el valor final de 'x'.", 
+              expected: { python: 'x = 5\nx = 10\nprint(x)', javascript: 'let x = 5;\nx = 10;\nconsole.log(x);', java: 'int x = 5;\nx = 10;\nSystem.out.println(x);' }, 
+              example: { python: 'z=1\nz=z+1', javascript: 'let z=1; z=z+1;', java: 'int z=1; z=z+1;' }},
+
+            // 21-30: Condicionales Básicos (IF/ELSE)
+            { id: 21, title: "Doble de un Número", concept: "Expresiones Simples", instruction: "Pide un número y calcula e imprime su doble.", 
+              expected: { python: 'n = int(input("N: "))\ndoble = n * 2\nprint(doble)', javascript: 'let n = parseInt(prompt("N: "));\nlet doble = n * 2;\nconsole.log(doble);', java: 'int n = scanner.nextInt();\nint doble = n * 2;\nSystem.out.println(doble);' }, 
+              example: { python: 'x=3\nprint(x*3)', javascript: 'x=3; console.log(x*3);', java: 'int x=3; System.out.println(x*3);' }},
+            { id: 22, title: "Comparación Simple", concept: "Operador Mayor que (>)", instruction: "Declara 'a'=10 y 'b'=5. Imprime el resultado booleano de la comparación: 'a > b'.", 
+              expected: { python: 'a = 10\nb = 5\nprint(a > b)', javascript: 'let a = 10;\nlet b = 5;\nconsole.log(a > b);', java: 'int a = 10;\nint b = 5;\nSystem.out.println(a > b);' }, 
+              example: { python: 'print(5 > 2)', javascript: 'console.log(5 > 2);', java: 'System.out.println(5 > 2);' }},
+            { id: 23, title: "Igualdad", concept: "Operador Igual (==)", instruction: "Declara 'x'=5 y 'y'=5. Imprime el resultado booleano de la comparación: 'x == y'.", 
+              expected: { python: 'x = 5\ny = 5\nprint(x == y)', javascript: 'let x = 5;\nlet y = 5;\nconsole.log(x == y);', java: 'int x = 5;\nint y = 5;\nSystem.out.println(x == y);' }, 
+              example: { python: 'print(1 == 1)', javascript: 'console.log(1 == 1);', java: 'System.out.println(1 == 1);' }},
+            { id: 24, title: "No Igual", concept: "Operador Diferente (!=)", instruction: "Declara 'x'=10 y 'y'=12. Imprime el resultado booleano de la comparación: 'x != y'.", 
+              expected: { python: 'x = 10\ny = 12\nprint(x != y)', javascript: 'let x = 10;\nlet y = 12;\nconsole.log(x != y);', java: 'int x = 10;\nint y = 12;\nSystem.out.println(x != y);' }, 
+              example: { python: 'print(3 != 3)', javascript: 'console.log(3 != 3);', java: 'System.out.println(3 != 3);' }},
+            { id: 25, title: "Mi Primer IF", concept: "Bloques Condicionales", instruction: "Pide una edad. Si la edad es mayor o igual a 18, imprime 'Es mayor de edad'. (Usa un bloque IF).", 
+              expected: { python: 'edad = int(input("Edad: "))\nif edad >= 18:\n    print("Es mayor de edad")', javascript: 'let edad = parseInt(prompt("Edad: "));\nif (edad >= 18) {\n  console.log("Es mayor de edad");\n}', java: 'int edad = scanner.nextInt();\nif (edad >= 18) {\n  System.out.println("Es mayor de edad");\n}' }, 
+              example: { python: 'if True: print("Ok")', javascript: 'if (true) { console.log("Ok"); }', java: 'if (true) { System.out.println("Ok"); }' }},
+            { id: 26, title: "IF con ELSE", concept: "Alternativa Condicional", instruction: "Pide una edad. Si es mayor o igual a 18, imprime 'Adulto'. Si no, imprime 'Menor'.", 
+              expected: { python: 'edad = int(input("Edad: "))\nif edad >= 18:\n    print("Adulto")\nelse:\n    print("Menor")', javascript: 'let edad = parseInt(prompt("Edad: "));\nif (edad >= 18) {\n  console.log("Adulto");\n} else {\n  console.log("Menor");\n}', java: 'int edad = scanner.nextInt();\nif (edad >= 18) {\n  System.out.println("Adulto");\n} else {\n  System.out.println("Menor");\n}' }, 
+              example: { python: 'if False: print("A")\nelse: print("B")', javascript: 'if (false) { console.log("A"); } else { console.log("B"); }', java: 'if (false) { System.out.println("A"); } else { System.out.println("B"); }' }},
+            { id: 27, title: "Número Par", concept: "Módulo y Condicional", instruction: "Pide un número. Si el residuo de dividirlo por 2 es 0, imprime 'Es par'.", 
+              expected: { python: 'n = int(input("N: "))\nif n % 2 == 0:\n    print("Es par")', javascript: 'let n = parseInt(prompt("N: "));\nif (n % 2 == 0) {\n  console.log("Es par");\n}', java: 'int n = scanner.nextInt();\nif (n % 2 == 0) {\n  System.out.println("Es par");\n}' }, 
+              example: { python: 'x=4\nif x%2==0: print("ok")', javascript: 'let x=4; if (x%2==0) { console.log("ok"); }', java: 'int x=4; if (x%2==0) { System.out.println("ok"); }' }},
+            { id: 28, title: "Par o Impar", concept: "IF/ELSE con Módulo", instruction: "Pide un número. Imprime 'Par' si es par, 'Impar' si no lo es.", 
+              expected: { python: 'n = int(input("N: "))\nif n % 2 == 0:\n    print("Par")\nelse:\n    print("Impar")', javascript: 'let n = parseInt(prompt("N: "));\nif (n % 2 == 0) {\n  console.log("Par");\n} else {\n  console.log("Impar");\n}', java: 'int n = scanner.nextInt();\nif (n % 2 == 0) {\n  System.out.println("Par");\n} else {\n  System.out.println("Impar");\n}' }, 
+              example: { python: 'if 1: print("A")\nelse: print("B")', javascript: 'if (1) { console.log("A"); } else { console.log("B"); }', java: 'if (1) { System.out.println("A"); } else { System.out.println("B"); }' }},
+            { id: 29, title: "Positivo", concept: "IF con Condición Simple", instruction: "Pide un número. Si es mayor a 0, imprime 'Positivo'.", 
+              expected: { python: 'n = int(input("N: "))\nif n > 0:\n    print("Positivo")', javascript: 'let n = parseInt(prompt("N: "));\nif (n > 0) {\n  console.log("Positivo");\n}', java: 'int n = scanner.nextInt();\nif (n > 0) {\n  System.out.println("Positivo");\n}' }, 
+              example: { python: 'if 5 > 0: print("Y")', javascript: 'if (5 > 0) { console.log("Y"); }', java: 'if (5 > 0) { System.out.println("Y"); }' }},
+            { id: 30, title: "Positivo o Cero/Negativo", concept: "IF/ELSE para 2 casos", instruction: "Pide un número. Si es $>0$, imprime 'Positivo'. Si no, imprime 'Cero o Negativo'.", 
+              expected: { python: 'n = int(input("N: "))\nif n > 0:\n    print("Positivo")\nelse:\n    print("Cero o Negativo")', javascript: 'let n = parseInt(prompt("N: "));\nif (n > 0) {\n  console.log("Positivo");\n} else {\n  console.log("Cero o Negativo");\n}', java: 'int n = scanner.nextInt();\nif (n > 0) {\n  System.out.println("Positivo");\n} else {\n  System.out.println("Cero o Negativo");\n}' }},
+
+            // 31-40: Estructuras Multiples (ELIF/SWITCH)
+            { id: 31, title: "ELIF Simple", concept: "Múltiples Condiciones", instruction: "Pide un número. Si es 1, imprime 'Uno'. Si es 2, imprime 'Dos'. Usa IF y ELIF.", 
+              expected: { python: 'n = int(input("N: "))\nif n == 1:\n    print("Uno")\nelif n == 2:\n    print("Dos")', javascript: 'let n = parseInt(prompt("N: "));\nif (n == 1) {\n  console.log("Uno");\n} else if (n == 2) {\n  console.log("Dos");\n}', java: 'int n = scanner.nextInt();\nif (n == 1) {\n  System.out.println("Uno");\n} else if (n == 2) {\n  System.out.println("Dos");\n}' }, 
+              example: { python: 'if 1==1: pass\nelif 2==2: pass', javascript: 'if (1==1) {} else if (2==2) {}', java: 'if (1==1) {} else if (2==2) {}' }},
+            { id: 32, title: "Clasificar Notas", concept: "Rangos y ELIF", instruction: "Pide una nota (0-10). Si es $\ge9$, imprime 'A'. Si es $\ge7$, imprime 'B'. Si no, 'C'.", 
+              expected: { python: 'nota = int(input("Nota: "))\nif nota >= 9:\n    print("A")\nelif nota >= 7:\n    print("B")\nelse:\n    print("C")', javascript: 'let nota = parseInt(prompt("Nota: "));\nif (nota >= 9) {\n  console.log("A");\n} else if (nota >= 7) {\n  console.log("B");\n} else {\n  console.log("C");\n}', java: 'int nota = scanner.nextInt();\nif (nota >= 9) {\n  System.out.println("A");\n} else if (nota >= 7) {\n  System.out.println("B");\n} else {\n  System.out.println("C");\n}' }},
+            { id: 33, title: "Semáforo", concept: "IF/ELIF/ELSE", instruction: "Pide un color ('rojo', 'verde', 'amarillo'). Imprime 'Parar', 'Avanzar', o 'Precaución'.", 
+              expected: { python: 'color = input("Color: ")\nif color == "rojo":\n    print("Parar")\nelif color == "verde":\n    print("Avanzar")\nelse:\n    print("Precaución")', javascript: 'let color = prompt("Color: ");\nif (color == "rojo") {\n  console.log("Parar");\n} else if (color == "verde") {\n  console.log("Avanzar");\n} else {\n  console.log("Precaución");\n}', java: 'String color = scanner.nextLine();\nif (color.equals("rojo")) {\n  System.out.println("Parar");\n} else if (color.equals("verde")) {\n  System.out.println("Avanzar");\n} else {\n  System.out.println("Precaución");\n}' }},
+            { id: 34, title: "AND Lógico", concept: "Doble Condición", instruction: "Declara 'edad'=20 y 'tiene_licencia'=True. Si tiene $>18$ Y licencia, imprime 'Puede conducir'.", 
+              expected: { python: 'edad = 20\ntiene_licencia = True\nif edad > 18 and tiene_licencia:\n    print("Puede conducir")', javascript: 'let edad = 20;\nlet tiene_licencia = true;\nif (edad > 18 && tiene_licencia) {\n  console.log("Puede conducir");\n}', java: 'int edad = 20;\nboolean tiene_licencia = true;\nif (edad > 18 && tiene_licencia) {\n  System.out.println("Puede conducir");\n}' }},
+            { id: 35, title: "OR Lógico", concept: "Condición Alternativa", instruction: "Declara 'llueve'=False y 'frio'=True. Si llueve O hace frío, imprime 'Llevar abrigo'.", 
+              expected: { python: 'llueve = False\nfrio = True\nif llueve or frio:\n    print("Llevar abrigo")', javascript: 'let llueve = false;\nlet frio = true;\nif (llueve || frio) {\n  console.log("Llevar abrigo");\n}', java: 'boolean llueve = false;\nboolean frio = true;\nif (llueve || frio) {\n  System.out.println("Llevar abrigo");\n}' }},
+            { id: 36, title: "NOT Lógico", concept: "Negación", instruction: "Declara 'esta_lleno'=False. Si NO está lleno, imprime 'Adelante'.", 
+              expected: { python: 'esta_lleno = False\nif not esta_lleno:\n    print("Adelante")', javascript: 'let esta_lleno = false;\nif (!esta_lleno) {\n  console.log("Adelante");\n}', java: 'boolean esta_lleno = false;\nif (!esta_lleno) {\n  System.out.println("Adelante");\n}' }},
+            { id: 37, title: "Número en Rango", concept: "AND para Rango", instruction: "Pide un número. Si está entre 10 y 20 (incluidos), imprime 'En rango'.", 
+              expected: { python: 'n = int(input("N: "))\nif n >= 10 and n <= 20:\n    print("En rango")', javascript: 'let n = parseInt(prompt("N: "));\nif (n >= 10 && n <= 20) {\n  console.log("En rango");\n}', java: 'int n = scanner.nextInt();\nif (n >= 10 && n <= 20) {\n  System.out.println("En rango");\n}' }},
+            { id: 38, title: "Validación de Acceso", concept: "Credenciales (Simulación)", instruction: "Pide 'usuario' y 'clave'. Si usuario es 'admin' Y clave es '123', imprime 'Acceso OK'.", 
+              expected: { python: 'u = input("U: ")\nc = input("C: ")\nif u == "admin" and c == "123":\n    print("Acceso OK")', javascript: 'let u = prompt("U: ");\nlet c = prompt("C: ");\nif (u == "admin" && c == "123") {\n  console.log("Acceso OK");\n}', java: 'String u = scanner.nextLine();\nString c = scanner.nextLine();\nif (u.equals("admin") && c.equals("123")) {\n  System.out.println("Acceso OK");\n}' }},
+            { id: 39, title: "Triángulo Válido", concept: "IF Anidado (Concepto)", instruction: "Declara a=5, b=5, c=5. Si $a==b$ Y $b==c$, imprime 'Es equilátero'.", 
+              expected: { python: 'a = 5\nb = 5\nc = 5\nif a == b and b == c:\n    print("Es equilátero")', javascript: 'let a = 5;\nlet b = 5;\nlet c = 5;\nif (a == b && b == c) {\n  console.log("Es equilátero");\n}', java: 'int a = 5;\nint b = 5;\nint c = 5;\nif (a == b && b == c) {\n  System.out.println("Es equilátero");\n}' }},
+            { id: 40, title: "Descuento", concept: "Aplicar IF a Aritmética", instruction: "Declara 'precio'=120. Si el precio es $>100$, aplica 10% de descuento. Imprime el precio final.", 
+              expected: { python: 'precio = 120\nif precio > 100:\n    precio = precio * 0.9\nprint(precio)', javascript: 'let precio = 120;\nif (precio > 100) {\n  precio = precio * 0.9;\n}\nconsole.log(precio);', java: 'double precio = 120;\nif (precio > 100) {\n  precio = precio * 0.9;\n}\nSystem.out.println(precio);' }},
+
+            // 41-50: Bucles (FOR y WHILE)
+            { id: 41, title: "Bucle Simple (FOR)", concept: "Iteración Fija", instruction: "Usa un bucle FOR para imprimir los números del 1 al 5.", 
+              expected: { python: 'for i in range(1, 6):\n    print(i)', javascript: 'for (let i = 1; i <= 5; i++) {\n  console.log(i);\n}', java: 'for (int i = 1; i <= 5; i++) {\n  System.out.println(i);\n}' }, 
+              example: { python: 'for i in range(1,3): print(i)', javascript: 'for (let i=1; i<3; i++) { console.log(i); }', java: 'for (int i=1; i<3; i++) { System.out.println(i); }' }},
+            { id: 42, title: "FOR Inverso", concept: "Iteración Decreciente", instruction: "Usa un bucle FOR para imprimir los números del 5 al 1 (en orden descendente).", 
+              expected: { python: 'for i in range(5, 0, -1):\n    print(i)', javascript: 'for (let i = 5; i >= 1; i--) {\n  console.log(i);\n}', java: 'for (int i = 5; i >= 1; i--) {\n  System.out.println(i);\n}' }, 
+              example: { python: 'for i in range(3,0,-1): print(i)', javascript: 'for (let i=3; i>=1; i--) { console.log(i); }', java: 'for (int i=3; i>=1; i--) { System.out.println(i); }' }},
+            { id: 43, title: "Tabla de Multiplicar", concept: "FOR y Aritmética", instruction: "Usa un bucle FOR para imprimir la tabla del 3 (desde $3 \times 1$ hasta $3 \times 10$).", 
+              expected: { python: 'for i in range(1, 11):\n    print(3 * i)', javascript: 'for (let i = 1; i <= 10; i++) {\n  console.log(3 * i);\n}', java: 'for (int i = 1; i <= 10; i++) {\n  System.out.println(3 * i);\n}' }, 
+              example: { python: 'for i in range(1,3): print(2*i)', javascript: 'for (let i=1; i<3; i++) { console.log(2*i); }', java: 'for (int i=1; i<3; i++) { System.out.println(2*i); }' }},
+            { id: 44, title: "Bucle Simple (WHILE)", concept: "Iteración Condicional", instruction: "Usa un bucle WHILE para imprimir los números del 1 al 5.", 
+              expected: { python: 'i = 1\nwhile i <= 5:\n    print(i)\n    i = i + 1', javascript: 'let i = 1;\nwhile (i <= 5) {\n  console.log(i);\n  i++;\n}', java: 'int i = 1;\nwhile (i <= 5) {\n  System.out.println(i);\n  i++;\n}' }, 
+              example: { python: 'x=0\nwhile x<2: x+=1', javascript: 'let x=0; while(x<2) { x++; }', java: 'int x=0; while(x<2) { x++; }' }},
+            { id: 45, title: "Acumulador", concept: "Sumar dentro de Bucle", instruction: "Declara 'suma'=0. Usa un FOR para sumar los números del 1 al 5 a 'suma'. Imprime el valor final de 'suma'.", 
+              expected: { python: 'suma = 0\nfor i in range(1, 6):\n    suma = suma + i\nprint(suma)', javascript: 'let suma = 0;\nfor (let i = 1; i <= 5; i++) {\n  suma = suma + i;\n}\nconsole.log(suma);', java: 'int suma = 0;\nfor (int i = 1; i <= 5; i++) {\n  suma = suma + i;\n}\nSystem.out.println(suma);' }},
+            { id: 46, title: "Contador de Pares", concept: "Bucle con IF", instruction: "Usa un FOR del 1 al 10. Si el número es par, imprímelo.", 
+              expected: { python: 'for i in range(1, 11):\n    if i % 2 == 0:\n        print(i)', javascript: 'for (let i = 1; i <= 10; i++) {\n  if (i % 2 == 0) {\n    console.log(i);\n  }\n}', java: 'for (int i = 1; i <= 10; i++) {\n  if (i % 2 == 0) {\n    System.out.println(i);\n  }\n}' }},
+            { id: 47, title: "Factorial", concept: "Acumulador Multiplicativo", instruction: "Declara 'fact'=1. Usa un FOR para calcular el factorial de 4 ($4 \times 3 \times 2 \times 1$). Imprime 'fact'.", 
+              expected: { python: 'fact = 1\nfor i in range(1, 5):\n    fact = fact * i\nprint(fact)', javascript: 'let fact = 1;\nfor (let i = 1; i <= 4; i++) {\n  fact = fact * i;\n}\nconsole.log(fact);', java: 'int fact = 1;\nfor (int i = 1; i <= 4; i++) {\n  fact = fact * i;\n}\nSystem.out.println(fact);' }},
+            { id: 48, title: "Validación de Clave (WHILE)", concept: "Bucle Infinito y BREAK (Concepto)", instruction: "Declara 'clave'='secreto'. Usa un WHILE para pedir una clave al usuario. Si la clave coincide, imprime 'Acceso' y detiene el bucle (simulado, solo pide una vez).", 
+              expected: { python: 'clave = "secreto"\nintento = input("Clave: ")\nif intento == clave:\n    print("Acceso")', javascript: 'let clave = "secreto";\nlet intento = prompt("Clave: ");\nif (intento == clave) {\n  console.log("Acceso");\n}', java: 'String clave = "secreto";\nString intento = scanner.nextLine();\nif (intento.equals(clave)) {\n  System.out.println("Acceso");\n}' }},
+            { id: 49, title: "Contar Cifras", concept: "WHILE con División", instruction: "Declara 'n'=123. Usa un WHILE para dividir 'n' entre 10 y contar cuántas veces se puede hacer (debe imprimir 3).", 
+              expected: { python: 'n = 123\ncontador = 0\nwhile n > 0:\n    n = n // 10\n    contador = contador + 1\nprint(contador)', javascript: 'let n = 123;\nlet contador = 0;\nwhile (n > 0) {\n  n = Math.floor(n / 10);\n  contador++;\n}\nconsole.log(contador);', java: 'int n = 123;\nint contador = 0;\nwhile (n > 0) {\n  n = n / 10;\n  contador++;\n}\nSystem.out.println(contador);' }},
+            { id: 50, title: "¡Nivel Completado!", concept: "Combinación de Todo", instruction: "Pide 5 números. Usa un bucle FOR y un IF para sumar solo los números positivos. Imprime la suma final.", 
+              expected: { python: 'suma = 0\nfor i in range(5):\n    n = int(input("N: "))\n    if n > 0:\n        suma = suma + n\nprint(suma)', javascript: 'let suma = 0;\nfor (let i = 0; i < 5; i++) {\n  let n = parseInt(prompt("N: "));\n  if (n > 0) {\n    suma = suma + n;\n  }\n}\nconsole.log(suma);', java: 'int suma = 0;\nfor (int i = 0; i < 5; i++) {\n  int n = scanner.nextInt();\n  if (n > 0) {\n    suma = suma + n;\n  }\n}\nSystem.out.println(suma);' }}
+        ];
+        // ====================================================================
+
+
+        // --- FUNCIONES DE LÓGICA DE LA PLATAFORMA ---
+
+        function updateSidebar() {
+            const list = document.getElementById('exercises-list');
+            list.innerHTML = '';
+            
+            EXERCISES_DATA.forEach(ex => {
+                const li = document.createElement('li');
+                li.textContent = `${ex.id}. ${ex.title}`;
+                li.onclick = () => loadExercise(ex.id);
+                
+                if (ex.id === currentExerciseId) {
+                    li.classList.add('current');
+                }
+                if (completedExercises.has(ex.id)) {
+                    li.classList.add('completed');
+                    li.textContent += ' ✅';
+                }
+                list.appendChild(li);
+            });
+            updateProgressBar();
+        }
+
+        function updateProgressBar() {
+            const progressFill = document.getElementById('progress-fill');
+            const progressPercent = document.getElementById('progress-percentage');
+            
+            const progress = (completedExercises.size / totalExercises) * 100;
+            
+            progressFill.style.width = `${progress}%`;
+            progressPercent.textContent = `${Math.round(progress)}%`;
+
+            if (progress >= 100) {
+                document.getElementById('progress-percentage').textContent = `¡NIVEL 1 COMPLETADO!`;
+                progressFill.textContent = '¡HECHO!';
+            } else {
+                progressFill.textContent = progress > 5 ? `${Math.round(progress)}%` : ''; // Mostrar solo si el porcentaje es visible
+            }
+        }
+
+        function loadExercise(id) {
+            currentExerciseId = id;
+            const ex = EXERCISES_DATA.find(e => e.id === id);
+            if (!ex) return;
+
+            const lang = document.getElementById('language-select').value;
+            
+            // Actualizar Contenido Principal
+            document.getElementById('exercise-title').textContent = `Ejercicio ${ex.id}: ${ex.title}`;
+            document.getElementById('concept-key').textContent = ex.concept;
+            document.getElementById('instruction-text').textContent = ex.instruction;
+            
+            // Actualizar Código de Ejemplo
+            document.getElementById('current-lang-example').textContent = lang.charAt(0).toUpperCase() + lang.slice(1);
+            document.getElementById('example-code').textContent = ex.example[lang] || 'No hay ejemplo para este lenguaje.';
+            
+            // Limpiar y Ocultar
+            document.getElementById('user-code').value = '';
+            document.getElementById('feedback-message').style.display = 'none';
+            document.getElementById('next-button').style.display = 'none';
+            
+            // Si está completado, mostrar el código de la solución y deshabilitar la comprobación.
+            if (completedExercises.has(id)) {
+                 document.getElementById('user-code').value = ex.expected[lang];
+                 document.getElementById('feedback-message').textContent = '✅ Ejercicio completado.';
+                 document.getElementById('feedback-message').className = 'feedback success';
+                 document.getElementById('feedback-message').style.display = 'block';
+                 document.getElementById('next-button').style.display = (id < totalExercises) ? 'block' : 'none';
+            }
+
+            updateSidebar();
+        }
+
+        function checkSolution() {
+            const userCode = document.getElementById('user-code').value.trim();
+            const lang = document.getElementById('language-select').value;
+            const ex = EXERCISES_DATA.find(e => e.id === currentExerciseId);
+            const feedback = document.getElementById('feedback-message');
+            const nextButton = document.getElementById('next-button');
+
+            // Limpia saltos de línea y espacios extras para una validación más flexible
+            const sanitize = (code) => code.replace(/(\s*[\r\n]\s*|\s{2,})/g, ' ').trim();
+            
+            const expectedCode = sanitize(ex.expected[lang] || '').toLowerCase();
+            const submittedCode = sanitize(userCode).toLowerCase();
+
+            // === SIMULACIÓN DE VALIDACIÓN ===
+            if (submittedCode === expectedCode) {
+                feedback.textContent = `¡Correcto! Has completado el Ejercicio ${currentExerciseId}.`;
+                feedback.className = 'feedback success';
+                feedback.style.display = 'block';
+                
+                // Marcar como completado
+                completedExercises.add(currentExerciseId);
+                localStorage.setItem('completedExercises', JSON.stringify(Array.from(completedExercises)));
+                
+                updateSidebar();
+
+                // Mostrar botón para el siguiente ejercicio
+                if (currentExerciseId < totalExercises) {
+                    nextButton.style.display = 'block';
+                } else if (currentExerciseId === totalExercises) {
+                    feedback.textContent = '¡Felicidades! ¡Has completado el Nivel 1! El Nivel 2 (Estructuras de Control) está desbloqueado.';
+                    nextButton.style.display = 'none';
+                }
+            } else {
+                feedback.textContent = 'La solución no es exactamente correcta. Revisa tu código y compáralo con el concepto clave.';
+                feedback.className = 'feedback';
+                feedback.style.display = 'block';
+                nextButton.style.display = 'none';
+            }
+        }
+
+        function goToNextExercise() {
+            if (currentExerciseId < totalExercises) {
+                loadExercise(currentExerciseId + 1);
+            }
+        }
+
+        // Inicializar la plataforma
+        document.addEventListener('DOMContentLoaded', () => {
+            if (EXERCISES_DATA.length > 0) {
+                loadExercise(1);
+            }
+        });
+    </script>
+
+</body>
+</html>
